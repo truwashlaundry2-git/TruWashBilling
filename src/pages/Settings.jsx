@@ -5,7 +5,7 @@ import { useStore } from "../lib/store";
 import { Field } from "../components/ui";
 
 export default function Settings({ onNotify }) {
-  const { shop, rates, bills, saveShop, replaceAll, resetAll } = useStore();
+  const { shop, rates, bills, saveShop, replaceAll, resetAll, usingDatabase } = useStore();
   const fileRef = useRef(null);
   const [armed, setArmed] = useState(false);
   const [whatsapp, setWhatsapp] = useState({ status: "starting", qr: null, error: "" });
@@ -179,7 +179,11 @@ export default function Settings({ onNotify }) {
 
       <section className="card">
         <h3>Backup</h3>
-        <p>Bills, customers, and rates stay in this browser. Export a backup before clearing the browser or moving computers.</p>
+        <p>
+          {usingDatabase
+            ? "Bills, customers, and rates are stored in the shop database. Download a backup before you reset."
+            : "Bills, customers, and rates stay in this browser until the shop database is connected. Export a backup before clearing the browser or moving computers."}
+        </p>
         <div className="row-actions">
           <button className="btn btn-gold" type="button" onClick={exportBackup}>
             Download backup

@@ -1,3 +1,5 @@
+export const RATES_VERSION = 3;
+
 export const PAYMENT_MODES = ["Cash", "UPI", "Online", "Card"];
 
 export const FULFILLMENT_LABELS = {
