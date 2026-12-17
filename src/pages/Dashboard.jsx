@@ -2,7 +2,6 @@ import { STATUSES } from "../lib/defaults";
 import {
   billBalance,
   formatDate,
-  greeting,
   inr,
   isDueToday,
   isOverdue,
@@ -13,7 +12,7 @@ import { useStore } from "../lib/store";
 import { Empty, PayChip, StatusChip, Token } from "../components/ui";
 
 export default function Dashboard({ onNew, onOpen }) {
-  const { bills, shop } = useStore();
+  const { bills } = useStore();
   const today = toInputDate(new Date());
   const todaysBills = bills.filter((bill) => toInputDate(bill.createdAt) === today);
   const todaysBilled = todaysBills.reduce((sum, bill) => sum + (bill.total || 0), 0);
@@ -45,18 +44,6 @@ export default function Dashboard({ onNew, onOpen }) {
 
   return (
     <div className="page">
-      <section className="hero card">
-        <img src="/banner.png" alt="TruWash Laundry banner" />
-        <div className="hero-copy">
-          <p className="eyebrow">Pathardi Phata, Nashik</p>
-          <h2>{greeting()}</h2>
-          <p>{shop.slogan}</p>
-          <button className="btn btn-gold" onClick={onNew}>
-            New bill
-          </button>
-        </div>
-      </section>
-
       <section className="stats">
         <article className="stat">
           <span>Today’s bills</span>

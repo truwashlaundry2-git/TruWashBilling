@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { groupRates } from "../lib/defaults";
+import { CATEGORY_ORDER, groupRates, SERVICE_ORDER } from "../lib/defaults";
 import { inr } from "../lib/format";
 import { useStore } from "../lib/store";
 import { Field } from "../components/ui";
@@ -9,7 +9,8 @@ const UNITS = ["pc", "kg", "pair", "set", "panel", "sq"];
 export default function RateCard({ onNotify }) {
   const { rates, saveRate, deleteRate, restoreRates } = useStore();
   const [query, setQuery] = useState("");
-  const [draft, setDraft] = useState({ service: "Wash & Iron", item: "", rate: "", unit: "pc" });
+  const [draft, setDraft] = useState({ service: "Wash & Iron", category: "All", item: "", rate: "", unit: "pc" });
+  const [showAdd, setShowAdd] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -22,18 +23,23 @@ export default function RateCard({ onNotify }) {
     if (!draft.service.trim() || !draft.item.trim()) return;
     saveRate({
       service: draft.service.trim(),
+      category: draft.category.trim() || "All",
       item: draft.item.trim(),
       rate: Number(draft.rate) || 0,
       unit: draft.unit,
     });
     setDraft({ ...draft, item: "", rate: "" });
-    onNotify("Rate added.");
+    setShowAdd(false);
+    onNotify("Item added to the rate card.");
   }
 
   return (
     <div className="page">
       <div className="card filters">
         <input className="search" placeholder="Search the rate card" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <button className="btn btn-gold" type="button" onClick={() => setShowAdd((open) => !open)}>
+          {showAdd ? "Close" : "Add new item"}
+        </button>
         {confirm ? (
           <>
             <button
@@ -58,32 +64,46 @@ export default function RateCard({ onNotify }) {
         )}
       </div>
 
-      <form className="card add-rate" onSubmit={add}>
-        <Field label="Service">
-          <input list="services" value={draft.service} onChange={(event) => setDraft({ ...draft, service: event.target.value })} />
-          <datalist id="services">
-            {groupRates(rates).map((group) => (
-              <option key={group.service} value={group.service} />
-            ))}
-          </datalist>
-        </Field>
-        <Field label="Garment">
-          <input value={draft.item} onChange={(event) => setDraft({ ...draft, item: event.target.value })} />
-        </Field>
-        <Field label="Rate">
-          <input inputMode="decimal" value={draft.rate} onChange={(event) => setDraft({ ...draft, rate: event.target.value })} />
-        </Field>
-        <Field label="Unit">
-          <select value={draft.unit} onChange={(event) => setDraft({ ...draft, unit: event.target.value })}>
-            {UNITS.map((unit) => (
-              <option key={unit}>{unit}</option>
-            ))}
-          </select>
-        </Field>
-        <button className="btn btn-gold" type="submit">
-          Add rate
-        </button>
-      </form>
+      {showAdd ? (
+        <form className="card add-rate" onSubmit={add}>
+          <Field label="Service">
+            <select value={draft.service} onChange={(event) => setDraft({ ...draft, service: event.target.value })}>
+              {SERVICE_ORDER.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+              {groupRates(rates)
+                .map((group) => group.service)
+                .filter((name) => !SERVICE_ORDER.includes(name))
+                .map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+            </select>
+          </Field>
+          <Field label="Category">
+            <select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
+              {CATEGORY_ORDER.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Item name">
+            <input value={draft.item} placeholder="e.g. Shirt" onChange={(event) => setDraft({ ...draft, item: event.target.value })} />
+          </Field>
+          <Field label="Rate (₹)">
+            <input inputMode="decimal" value={draft.rate} onChange={(event) => setDraft({ ...draft, rate: event.target.value })} />
+          </Field>
+          <Field label="Unit">
+            <select value={draft.unit} onChange={(event) => setDraft({ ...draft, unit: event.target.value })}>
+              {UNITS.map((unit) => (
+                <option key={unit}>{unit}</option>
+              ))}
+            </select>
+          </Field>
+          <button className="btn btn-gold" type="submit">
+            Save item
+          </button>
+        </form>
+      ) : null}
       <p className="page-note">Wash & fold is ₹60 per kg and wash & iron is ₹110 per kg. Dry cleaning, steam iron, and shoes use the category list. Old bills keep the price they were saved with.</p>
 
       {groups.map((group) => (
@@ -148,7 +168,11 @@ export default function RateCard({ onNotify }) {
           </div>
         </section>
       ))}
-      {groups.length === 0 ? <p className="muted">No rates yet. Add the first garment above. A shirt is often {inr(30)}.</p> : null}
+      {groups.length === 0 ? (
+        <p className="muted">
+          No items yet. Use <strong>Add new item</strong> above — a shirt is often {inr(30)}.
+        </p>
+      ) : null}
     </div>
   );
 }
