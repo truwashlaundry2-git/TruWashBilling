@@ -426,10 +426,11 @@ input:focus, select:focus, textarea:focus {
   align-items: center;
   gap: 12px;
 }
-.totals input, .pay-now input, .pay-now select { width: 140px; }
+.totals input, .pay-now input, .pay-now select { width: 140px; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .totals .grand, .inv-totals .grand { font-size: 18px; }
 .totals .grand b, .inv-totals .grand b { font-family: Outfit, sans-serif; }
-.pay-now { display: flex; gap: 10px; justify-content: flex-end; }
+.pay-now { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; min-width: 0; }
+.pay-now label { flex: 1 1 140px; min-width: 0; }
 .form-error { color: var(--red); font-weight: 700; }
 .hint { margin-left: auto; }
 
@@ -491,7 +492,7 @@ table.data { width: 100%; border-collapse: collapse; }
 .token-lg strong { font-size: 30px; line-height: 1; }
 
 .detail { grid-template-columns: 380px 1fr; align-items: start; }
-.ops { padding: 16px; display: grid; gap: 12px; align-content: start; }
+.ops { padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
 .ops-head, .a4-head, .a4-shop, .a4-bottom, .sign-row { display: flex; justify-content: space-between; gap: 16px; }
 .ops h2 { font-size: 28px; letter-spacing: -0.03em; }
 .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -515,7 +516,11 @@ table.data { width: 100%; border-collapse: collapse; }
   border-radius: 12px;
   padding: 12px;
   background: #fbfcff;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
+.pay-box h3 { margin: 0 0 8px; font-size: 16px; }
 .paid-banner { color: var(--green); font-weight: 800; }
 .pay-list, .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .paper {
@@ -666,6 +671,16 @@ table.data { width: 100%; border-collapse: collapse; }
   .form-grid { grid-template-columns: 1fr; }
   .bill-flags { flex-wrap: wrap; }
   .bill-no { margin-left: 0; }
+  .ops-head { flex-direction: column; align-items: flex-start; }
+  .status-steps { grid-template-columns: repeat(2, 1fr); }
+  .status-steps button { padding: 10px 8px; }
+  .pay-now {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+  .pay-now label { flex: none; width: 100%; }
+  .totals input, .pay-now input, .pay-now select { width: 100%; }
 }
 
 @media print {
