@@ -1,11 +1,5 @@
-[phases.setup]
-nixPkgs = ["chromium"]
-
 [phases.build]
 cmds = ["npm run build"]
 
 [start]
 cmd = "npm start"
-
-[variables]
-CHROME_PATH = "chromium"
