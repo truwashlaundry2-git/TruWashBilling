@@ -49,11 +49,13 @@ export async function renderHtmlPdf(html) {
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: "networkidle0" });
-    return await page.pdf({
+    const pdf = await page.pdf({
       format: "A4",
       printBackground: true,
       preferCSSPageSize: true,
     });
+    // Puppeteer returns a Uint8Array. Baileys only accepts a Node Buffer for media.
+    return Buffer.from(pdf);
   } finally {
     await browser.close();
   }

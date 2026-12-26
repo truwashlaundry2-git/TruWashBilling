@@ -111,7 +111,7 @@ export async function sendBill(bill, shop) {
   if (!match) {
     throw fail("That mobile number is not on WhatsApp.", "NOT_ON_WHATSAPP");
   }
-  const pdf = await renderInvoicePdf(bill, shop || {});
+  const pdf = Buffer.from(await renderInvoicePdf(bill, shop || {}));
   const fileName = invoiceFileName(bill);
   await sock.sendMessage(match.jid, {
     document: pdf,
