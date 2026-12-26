@@ -2,11 +2,11 @@ import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { fulfillmentLabel } from "../src/lib/defaults.js";
 import { formatPhone, inr, padToken, rupeesInWords } from "../src/lib/format.js";
+import { resolveChromePath } from "./chromePath.js";
 import { deliveryLabel, rs } from "./message.js";
-
-const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -136,20 +136,32 @@ export async function renderInvoicePdf(bill, shop) {
   const pdfPath = path.join(dir, "invoice.pdf");
   try {
     await writeFile(htmlPath, invoiceHtml(bill, shop));
+    const chrome = resolveChromePath();
+    const printTarget = pathToFileURL(htmlPath).href;
     await new Promise((resolve, reject) => {
-      const child = spawn(CHROME, [
-        "--headless=new",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        `--print-to-pdf=${pdfPath}`,
-        htmlPath,
-      ], { stdio: "ignore" });
+      const child = spawn(
+        chrome,
+        [
+          "--headless=new",
+          "--disable-gpu",
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          "--no-pdf-header-footer",
+          `--print-to-pdf=${pdfPath}`,
+          printTarget,
+        ],
+        { stdio: "ignore" },
+      );
       const timer = setTimeout(() => {
         child.kill("SIGKILL");
         reject(new Error("The invoice PDF took too long to build."));
       }, 20000);
       child.on("error", (error) => {
         clearTimeout(timer);
+        if (error.code === "ENOENT") {
+          reject(new Error("Chrome is required to build invoice PDFs. Install Google Chrome or set CHROME_PATH in .env."));
+          return;
+        }
         reject(error);
       });
       child.on("exit", (code) => {
